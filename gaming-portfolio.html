@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS — Developer Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --neon-cyan: #00f5ff;
+    --neon-purple: #bf00ff;
+    --neon-pink: #ff006e;
+    --dark-bg: #020408;
+    --glass-bg: rgba(255,255,255,0.04);
+    --glass-border: rgba(0,245,255,0.15);
+    --glass-shine: rgba(255,255,255,0.08);
+    --text-primary: #e8f4f8;
+    --text-muted: rgba(232,244,248,0.5);
+    --card-radius: 16px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--dark-bg);
+    color: var(--text-primary);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 16px;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    position: fixed; width: 12px; height: 12px; border-radius: 50%;
+    background: var(--neon-cyan); pointer-events: none; z-index: 9999;
+    transform: translate(-50%, -50%); transition: transform 0.1s, opacity 0.2s;
+    mix-blend-mode: screen;
+  }
+  .cursor-ring {
+    position: fixed; width: 36px; height: 36px; border-radius: 50%;
+    border: 1px solid rgba(0,245,255,0.5); pointer-events: none; z-index: 9998;
+    transform: translate(-50%, -50%); transition: all 0.18s ease;
+  }
+
+  /* Background canvas */
+  #bg-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; }
+
+  /* Grid overlay */
+  .grid-overlay {
+    position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(0,245,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,245,255,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 1.2rem 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    backdrop-filter: blur(20px) saturate(1.5);
+    background: rgba(2,4,8,0.6);
+    border-bottom: 1px solid var(--glass-border);
+  }
+
+  .nav-logo {
+    font-family: 'Orbitron', monospace; font-weight: 900;
+    font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+    background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    letter-spacing: 4px;
+  }
+
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a {
+    font-family: 'Rajdhani', sans-serif; font-weight: 600;
+    font-size: 0.85rem; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--text-muted); text-decoration: none;
+    transition: color 0.2s, text-shadow 0.2s;
+  }
+  .nav-links a:hover { color: var(--neon-cyan); text-shadow: 0 0 12px var(--neon-cyan); }
+
+  .nav-cta {
+    font-family: 'Orbitron', monospace; font-size: 0.7rem; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase; text-decoration: none;
+    padding: 0.6rem 1.4rem; border-radius: 4px;
+    border: 1px solid var(--neon-cyan); color: var(--neon-cyan);
+    background: rgba(0,245,255,0.05);
+    transition: all 0.25s; white-space: nowrap;
+  }
+  .nav-cta:hover { background: var(--neon-cyan); color: var(--dark-bg); box-shadow: 0 0 24px var(--neon-cyan); }
+
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: none; background: none; border: none; }
+  .hamburger span { width: 24px; height: 2px; background: var(--neon-cyan); transition: all 0.3s; }
+
+  /* SECTIONS */
+  section { position: relative; z-index: 10; }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 7rem 2rem 4rem;
+    text-align: center;
+  }
+
+  .hero-inner { max-width: 900px; }
+
+  .hero-badge {
+    display: inline-block; font-size: 0.72rem; font-weight: 600;
+    letter-spacing: 4px; text-transform: uppercase;
+    color: var(--neon-cyan); border: 1px solid rgba(0,245,255,0.3);
+    padding: 0.4rem 1.2rem; border-radius: 999px;
+    background: rgba(0,245,255,0.06); margin-bottom: 1.8rem;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .hero-title {
+    font-family: 'Orbitron', monospace; font-weight: 900;
+    font-size: clamp(2.8rem, 8vw, 6.5rem);
+    line-height: 1.0; letter-spacing: -1px;
+    animation: fadeUp 0.8s ease 0.1s both;
+  }
+
+  .hero-title .line1 { display: block; color: var(--text-primary); }
+  .hero-title .line2 {
+    display: block;
+    background: linear-gradient(90deg, var(--neon-cyan) 0%, var(--neon-purple) 50%, var(--neon-pink) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 30px rgba(0,245,255,0.4));
+  }
+
+  .hero-sub {
+    font-size: clamp(1rem, 2.5vw, 1.2rem); color: var(--text-muted);
+    font-weight: 400; line-height: 1.7; margin: 1.8rem auto;
+    max-width: 560px; animation: fadeUp 0.8s ease 0.2s both;
+  }
+
+  .hero-btns {
+    display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+    animation: fadeUp 0.8s ease 0.3s both;
+  }
+
+  .btn-primary {
+    font-family: 'Orbitron', monospace; font-size: 0.75rem; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase; text-decoration: none;
+    padding: 0.9rem 2.2rem; border-radius: 6px;
+    background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple));
+    color: #000; border: none; cursor: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 0 30px rgba(0,245,255,0.3);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 50px rgba(0,245,255,0.5); }
+
+  .btn-secondary {
+    font-family: 'Orbitron', monospace; font-size: 0.75rem; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase; text-decoration: none;
+    padding: 0.9rem 2.2rem; border-radius: 6px;
+    background: var(--glass-bg); border: 1px solid var(--glass-border);
+    color: var(--text-primary); cursor: none;
+    backdrop-filter: blur(12px);
+    transition: all 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--neon-cyan); color: var(--neon-cyan); background: rgba(0,245,255,0.06); }
+
+  .hero-stats {
+    display: flex; justify-content: center; gap: 3rem; margin-top: 4rem;
+    flex-wrap: wrap; animation: fadeUp 0.8s ease 0.4s both;
+  }
+  .stat { text-align: center; }
+  .stat-num {
+    font-family: 'Orbitron', monospace; font-size: clamp(1.8rem, 4vw, 2.4rem);
+    font-weight: 900; color: var(--neon-cyan);
+    text-shadow: 0 0 20px rgba(0,245,255,0.5);
+  }
+  .stat-label { font-size: 0.78rem; letter-spacing: 2px; text-transform: uppercase; color: var(--text-muted); margin-top: 4px; }
+
+  /* GLASS CARD base */
+  .glass-card {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--card-radius);
+    backdrop-filter: blur(20px) saturate(1.8);
+    -webkit-backdrop-filter: blur(20px) saturate(1.8);
+    position: relative; overflow: hidden;
+    transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+  }
+  .glass-card::before {
+    content: ''; position: absolute; inset: 0; border-radius: inherit;
+    background: linear-gradient(135deg, var(--glass-shine) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .glass-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(0,245,255,0.35);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 30px rgba(0,245,255,0.1);
+  }
+
+  /* ABOUT */
+  .about { padding: clamp(4rem, 8vw, 8rem) 2rem; }
+  .section-label {
+    font-size: 0.72rem; letter-spacing: 5px; text-transform: uppercase;
+    color: var(--neon-cyan); margin-bottom: 0.6rem;
+  }
+  .section-title {
+    font-family: 'Orbitron', monospace; font-weight: 700;
+    font-size: clamp(1.6rem, 4vw, 2.6rem); margin-bottom: 1rem;
+  }
+
+  .about-grid {
+    max-width: 1100px; margin: 3rem auto 0;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;
+  }
+
+  .about-card { padding: 2.2rem; }
+  .about-card .icon {
+    font-size: 2rem; margin-bottom: 1.2rem; display: block;
+    filter: drop-shadow(0 0 8px var(--neon-cyan));
+  }
+  .about-card h3 {
+    font-family: 'Orbitron', monospace; font-size: 1rem; font-weight: 700;
+    letter-spacing: 2px; margin-bottom: 0.7rem; color: var(--text-primary);
+  }
+  .about-card p { color: var(--text-muted); line-height: 1.7; font-size: 0.95rem; }
+
+  /* SKILLS */
+  .skills { padding: clamp(4rem, 8vw, 8rem) 2rem; }
+  .skills-inner { max-width: 1100px; margin: 0 auto; }
+  .skills-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem; margin-top: 3rem;
+  }
+  .skill-item {
+    padding: 1.4rem 1.6rem;
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .skill-icon { font-size: 1.5rem; flex-shrink: 0; }
+  .skill-name { font-family: 'Orbitron', monospace; font-size: 0.78rem; font-weight: 700; letter-spacing: 1px; }
+  .skill-bar-wrap { height: 3px; background: rgba(255,255,255,0.08); border-radius: 2px; margin-top: 6px; overflow: hidden; }
+  .skill-bar { height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple)); }
+
+  /* PROJECTS */
+  .projects { padding: clamp(4rem, 8vw, 8rem) 2rem; }
+  .projects-inner { max-width: 1200px; margin: 0 auto; }
+  .projects-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem; margin-top: 3rem;
+  }
+
+  .project-card { padding: 0; overflow: hidden; }
+  .project-thumb {
+    width: 100%; aspect-ratio: 16/9;
+    background: linear-gradient(135deg, #0d1117 0%, #0a1628 100%);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 3rem; position: relative; overflow: hidden;
+  }
+  .project-thumb::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(180deg, transparent 40%, rgba(2,4,8,0.9) 100%);
+  }
+  .project-glow {
+    position: absolute; width: 120px; height: 120px; border-radius: 50%;
+    filter: blur(40px); opacity: 0.4;
+  }
+  .project-body { padding: 1.4rem 1.6rem 1.8rem; }
+  .project-tag {
+    font-size: 0.65rem; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--neon-purple); margin-bottom: 0.5rem;
+  }
+  .project-title {
+    font-family: 'Orbitron', monospace; font-size: 0.95rem; font-weight: 700;
+    margin-bottom: 0.6rem; color: var(--text-primary);
+  }
+  .project-desc { font-size: 0.88rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 1.2rem; }
+  .project-links { display: flex; gap: 0.8rem; }
+  .project-link {
+    font-size: 0.7rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+    text-decoration: none; padding: 0.45rem 1rem; border-radius: 4px;
+    border: 1px solid var(--glass-border); color: var(--text-muted);
+    transition: all 0.2s;
+  }
+  .project-link:hover { border-color: var(--neon-cyan); color: var(--neon-cyan); }
+  .project-link.live { border-color: rgba(0,245,255,0.4); color: var(--neon-cyan); background: rgba(0,245,255,0.06); }
+  .project-link.live:hover { background: rgba(0,245,255,0.15); }
+
+  /* CONTACT */
+  .contact { padding: clamp(4rem, 8vw, 8rem) 2rem; }
+  .contact-inner { max-width: 700px; margin: 0 auto; text-align: center; }
+  .contact-card { padding: clamp(2rem, 5vw, 4rem); margin-top: 3rem; }
+  .contact-title { font-family: 'Orbitron', monospace; font-size: clamp(1.4rem, 4vw, 2.2rem); font-weight: 900; margin-bottom: 1rem; }
+  .contact-sub { color: var(--text-muted); line-height: 1.7; margin-bottom: 2rem; font-size: 1rem; }
+  .contact-email {
+    font-family: 'Orbitron', monospace; font-size: clamp(0.85rem, 2vw, 1.1rem);
+    color: var(--neon-cyan); text-decoration: none; letter-spacing: 2px;
+    transition: text-shadow 0.2s;
+  }
+  .contact-email:hover { text-shadow: 0 0 20px var(--neon-cyan); }
+  .socials { display: flex; justify-content: center; gap: 1rem; margin-top: 2rem; flex-wrap: wrap; }
+  .social-btn {
+    font-size: 0.72rem; font-weight: 700; letter-spacing: 3px; text-transform: uppercase;
+    text-decoration: none; padding: 0.7rem 1.4rem; border-radius: 6px;
+    border: 1px solid var(--glass-border); color: var(--text-muted);
+    background: var(--glass-bg); backdrop-filter: blur(10px);
+    transition: all 0.2s;
+  }
+  .social-btn:hover { border-color: var(--neon-purple); color: var(--neon-purple); box-shadow: 0 0 20px rgba(191,0,255,0.2); }
+
+  /* FOOTER */
+  footer {
+    position: relative; z-index: 10;
+    border-top: 1px solid var(--glass-border);
+    padding: 1.8rem 2rem;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
+    background: rgba(2,4,8,0.8); backdrop-filter: blur(10px);
+  }
+  footer p { font-size: 0.78rem; color: var(--text-muted); letter-spacing: 1px; }
+  .footer-logo { font-family: 'Orbitron', monospace; font-size: 0.9rem; font-weight: 900; color: var(--neon-cyan); letter-spacing: 4px; }
+
+  /* CENTER HELPERS */
+  .section-head { text-align: center; }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes scanline {
+    0%   { top: -2px; }
+    100% { top: 100%; }
+  }
+
+  .scanline {
+    position: fixed; left: 0; right: 0; height: 2px; z-index: 2;
+    background: linear-gradient(transparent, rgba(0,245,255,0.06), transparent);
+    animation: scanline 6s linear infinite; pointer-events: none;
+  }
+
+  /* ============================
+     MEDIA QUERIES
+  ============================ */
+
+  /* Tablet */
+  @media (max-width: 900px) {
+    body { cursor: auto; }
+    .cursor, .cursor-ring { display: none; }
+
+    nav { padding: 1rem 1.4rem; }
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+    .nav-mobile-open .nav-links {
+      display: flex; flex-direction: column; gap: 0;
+      position: absolute; top: 100%; left: 0; right: 0;
+      background: rgba(2,4,8,0.96); backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--glass-border);
+      padding: 1rem 0;
+    }
+    .nav-mobile-open .nav-links li a { display: block; padding: 0.9rem 1.8rem; font-size: 1rem; }
+
+    .about-grid { grid-template-columns: 1fr; }
+    .projects-grid { grid-template-columns: 1fr 1fr; }
+
+    .hero-stats { gap: 2rem; }
+  }
+
+  /* Mobile */
+  @media (max-width: 600px) {
+    nav { padding: 1rem; }
+    .nav-cta { display: none; }
+
+    .hero { padding: 6rem 1.2rem 3rem; }
+    .hero-btns { flex-direction: column; align-items: center; }
+    .btn-primary, .btn-secondary { width: 100%; max-width: 300px; text-align: center; }
+
+    .hero-stats { gap: 1.5rem; }
+    .stat-num { font-size: 1.8rem; }
+
+    .about { padding: 3rem 1.2rem; }
+    .skills { padding: 3rem 1.2rem; }
+    .projects { padding: 3rem 1.2rem; }
+    .contact { padding: 3rem 1.2rem; }
+
+    .projects-grid { grid-template-columns: 1fr; }
+    .skills-grid { grid-template-columns: 1fr 1fr; }
+
+    .contact-card { padding: 2rem 1.4rem; }
+    footer { flex-direction: column; text-align: center; }
+
+    .glass-card:hover { transform: none; }
+  }
+
+  /* Very small */
+  @media (max-width: 380px) {
+    .skills-grid { grid-template-columns: 1fr; }
+    .hero-title { font-size: 2.2rem; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+<div class="grid-overlay"></div>
+<div class="scanline"></div>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-logo">NEXUS</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="#contact" class="nav-cta">Hire Me</a>
+  <button class="hamburger" id="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">⚡ Available for Work</div>
+    <h1 class="hero-title">
+      <span class="line1">ALEX NOVA</span>
+      <span class="line2">GAME DEV</span>
+    </h1>
+    <p class="hero-sub">
+      Crafting immersive game worlds and high-performance interactive experiences. Turning code into adventure, one frame at a time.
+    </p>
+    <div class="hero-btns">
+      <a href="#projects" class="btn-primary">View Projects</a>
+      <a href="#contact" class="btn-secondary">Get In Touch</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-num">42+</div><div class="stat-label">Games Shipped</div></div>
+      <div class="stat"><div class="stat-num">6</div><div class="stat-label">Years XP</div></div>
+      <div class="stat"><div class="stat-num">12M+</div><div class="stat-label">Players Reached</div></div>
+      <div class="stat"><div class="stat-num">98%</div><div class="stat-label">Client Satisfaction</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="section-head">
+    <div class="section-label">// 001 — About</div>
+    <h2 class="section-title">Building Digital Universes</h2>
+  </div>
+  <div class="about-grid">
+    <div class="glass-card about-card">
+      <span class="icon">🎮</span>
+      <h3>Game Development</h3>
+      <p>Specialized in Unity and Unreal Engine. From mobile hypercasual to AAA-quality indie experiences, I build games that players love and remember.</p>
+    </div>
+    <div class="glass-card about-card">
+      <span class="icon">⚙️</span>
+      <h3>Systems Architecture</h3>
+      <p>Scalable backend systems, multiplayer netcode, and real-time physics simulations. Performance-obsessed and always optimizing for the best player experience.</p>
+    </div>
+    <div class="glass-card about-card">
+      <span class="icon">🎨</span>
+      <h3>Visual Storytelling</h3>
+      <p>Shader programming, procedural generation, and VFX. I bridge the gap between art and code to create worlds that feel alive and breathtaking.</p>
+    </div>
+    <div class="glass-card about-card">
+      <span class="icon">🚀</span>
+      <h3>Launch & Scale</h3>
+      <p>Full lifecycle from prototype to live operations. Steam, App Store, and platform-specific optimizations that push hardware to its limits.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section class="skills" id="skills">
+  <div class="skills-inner">
+    <div class="section-head">
+      <div class="section-label">// 002 — Skills</div>
+      <h2 class="section-title">Tech Stack</h2>
+    </div>
+    <div class="skills-grid">
+      <div class="glass-card skill-item" style="flex-direction:column; align-items:flex-start;">
+        <div style="display:flex;gap:0.8rem;align-items:center;"><span class="skill-icon">🔷</span><span class="skill-name">Unity / C#</span></div>
+        <div class="skill-bar-wrap" style="width:100%;"><div class="skill-bar" style="width:95%;"></div></div>
+      </div>
+      <div class="glass-card skill-item" style="flex-direction:column; align-items:flex-start;">
+        <div style="display:flex;gap:0.8rem;align-items:center;"><span class="skill-icon">🔶</span><span class="skill-name">Unreal / C++</span></div>
+        <div class="skill-bar-wrap" style="width:100%;"><div class="skill-bar" style="width:85%;background:linear-gradient(90deg,var(--neon-purple),var(--neon-pink));"></div></div>
+      </div>
+      <div class="glass-card skill-item" style="flex-direction:column; align-items:flex-start;">
+        <div style="display:flex;gap:0.8rem;align-items:center;"><span class="skill-icon">💡</span><span class="skill-name">HLSL Shaders</span></div>
+        <div class="skill-bar-wrap" style="width:100%;"><div class="skill-bar" style="width:80%;"></div></div>
+      </div>
+      <div class="glass-card skill-item" style="flex-direction:column; align-items:flex-start;">
+        <div style="display:flex;gap:0.8rem;align-items:center;"><span class="skill-icon">🌐</span><span class="skill-name">WebGL / Three.js</span></div>
+        <div class="skill-bar-wrap" style="width:100%;"><div class="skill-bar" style="width:90%;background:linear-gradient(90deg,var(--neon-cyan),#00ffaa);"></div></div>
+      </div>
+      <div class="glass-card skill-item" style="flex-direction:column; align-items:flex-start;">
+        <div style="display:flex;gap:0.8rem;align-items:center;"><span class="skill-icon">🔗</span><span class="skill-name">Multiplayer / Netcode</span></div>
+        <div class="skill-bar-wrap" style="width:100%;"><div class="skill-bar" style="width:88%;background:linear-gradient(90deg,var(--neon-purple),var(--neon-cyan));"></div></div>
+      </div>
+      <div class="glass-card skill-item" style="flex-direction:column; align-items:flex-start;">
+        <div style="display:flex;gap:0.8rem;align-items:center;"><span class="skill-icon">📱</span><span class="skill-name">Mobile (iOS/Android)</span></div>
+        <div class="skill-bar-wrap" style="width:100%;"><div class="skill-bar" style="width:92%;background:linear-gradient(90deg,var(--neon-pink),var(--neon-purple));"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section class="projects" id="projects">
+  <div class="projects-inner">
+    <div class="section-head">
+      <div class="section-label">// 003 — Projects</div>
+      <h2 class="section-title">Featured Work</h2>
+    </div>
+    <div class="projects-grid">
+      <div class="glass-card project-card">
+        <div class="project-thumb">
+          <div class="project-glow" style="background:var(--neon-cyan);top:20%;left:30%;"></div>
+          <span style="position:relative;z-index:2;font-size:3.5rem;">🌌</span>
+        </div>
+        <div class="project-body">
+          <div class="project-tag">Unity · Multiplayer</div>
+          <div class="project-title">VOID RUNNER</div>
+          <p class="project-desc">Open-world sci-fi survival with 64-player multiplayer. Procedural planet generation and custom netcode.</p>
+          <div class="project-links">
+            <a href="#" class="project-link live">Live ↗</a>
+            <a href="#" class="project-link">GitHub</a>
+          </div>
+        </div>
+      </div>
+      <div class="glass-card project-card">
+        <div class="project-thumb">
+          <div class="project-glow" style="background:var(--neon-purple);top:10%;left:50%;"></div>
+          <span style="position:relative;z-index:2;font-size:3.5rem;">⚔️</span>
+        </div>
+        <div class="project-body">
+          <div class="project-tag">Unreal · VFX</div>
+          <div class="project-title">NEON BLADES</div>
+          <p class="project-desc">Fast-paced cyberpunk hack-and-slash. Custom HLSL shaders for neon trails and real-time reflections.</p>
+          <div class="project-links">
+            <a href="#" class="project-link live">Live ↗</a>
+            <a href="#" class="project-link">GitHub</a>
+          </div>
+        </div>
+      </div>
+      <div class="glass-card project-card">
+        <div class="project-thumb">
+          <div class="project-glow" style="background:var(--neon-pink);top:30%;left:20%;"></div>
+          <span style="position:relative;z-index:2;font-size:3.5rem;">🧬</span>
+        </div>
+        <div class="project-body">
+          <div class="project-tag">WebGL · Browser</div>
+          <div class="project-title">BIOME WARS</div>
+          <p class="project-desc">Browser-based RTS with procedural ecosystems. WebGL-powered with Three.js and real-time physics.</p>
+          <div class="project-links">
+            <a href="#" class="project-link live">Live ↗</a>
+            <a href="#" class="project-link">GitHub</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+  <div class="contact-inner">
+    <div class="section-label" style="text-align:center;">// 004 — Contact</div>
+    <h2 class="section-title" style="text-align:center;">Start a New Quest</h2>
+    <div class="glass-card contact-card">
+      <h3 class="contact-title">Let's Build Something Epic</h3>
+      <p class="contact-sub">Have a game concept, a studio project, or just want to talk game dev? My DMs are open. Let's create worlds together.</p>
+      <a href="mailto:alex@nexusstudio.dev" class="contact-email">alex@nexusstudio.dev</a>
+      <div class="socials">
+        <a href="#" class="social-btn">GitHub</a>
+        <a href="#" class="social-btn">LinkedIn</a>
+        <a href="#" class="social-btn">Twitter/X</a>
+        <a href="#" class="social-btn">Itch.io</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">NEXUS</div>
+  <p>© 2026 Alex Nova — All rights reserved</p>
+  <p style="color:var(--neon-cyan);font-size:0.72rem;letter-spacing:2px;">CRAFTED WITH ⚡</p>
+</footer>
+
+<script>
+  // Animated canvas background — floating particles + connecting lines
+  const canvas = document.getElementById('bg-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, particles = [];
+
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  class Particle {
+    constructor() { this.reset(); }
+    reset() {
+      this.x = Math.random() * W;
+      this.y = Math.random() * H;
+      this.vx = (Math.random() - 0.5) * 0.3;
+      this.vy = (Math.random() - 0.5) * 0.3;
+      this.r = Math.random() * 1.5 + 0.5;
+      this.alpha = Math.random() * 0.6 + 0.1;
+      this.color = Math.random() > 0.5 ? '0,245,255' : '191,0,255';
+    }
+    update() {
+      this.x += this.vx; this.y += this.vy;
+      if (this.x < 0 || this.x > W || this.y < 0 || this.y > H) this.reset();
+    }
+    draw() {
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${this.color},${this.alpha})`;
+      ctx.fill();
+    }
+  }
+
+  for (let i = 0; i < 80; i++) particles.push(new Particle());
+
+  function animate() {
+    ctx.clearRect(0, 0, W, H);
+    // deep space gradient
+    const grad = ctx.createRadialGradient(W/2, H/2, 0, W/2, H/2, Math.max(W,H)*0.75);
+    grad.addColorStop(0, 'rgba(10,5,30,0.95)');
+    grad.addColorStop(1, 'rgba(2,4,8,1)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    particles.forEach(p => { p.update(); p.draw(); });
+
+    // draw connecting lines
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i+1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist < 120) {
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.strokeStyle = `rgba(0,245,255,${0.08 * (1 - dist/120)})`;
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(animate);
+  }
+  animate();
+
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursor-ring');
+  if (cursor && ring) {
+    document.addEventListener('mousemove', e => {
+      cursor.style.left = e.clientX + 'px';
+      cursor.style.top = e.clientY + 'px';
+      ring.style.left = e.clientX + 'px';
+      ring.style.top = e.clientY + 'px';
+    });
+    document.querySelectorAll('a,button').forEach(el => {
+      el.addEventListener('mouseenter', () => { ring.style.transform = 'translate(-50%,-50%) scale(1.8)'; ring.style.borderColor = 'var(--neon-purple)'; });
+      el.addEventListener('mouseleave', () => { ring.style.transform = 'translate(-50%,-50%) scale(1)'; ring.style.borderColor = 'rgba(0,245,255,0.5)'; });
+    });
+  }
+
+  // Hamburger
+  const hamburger = document.getElementById('hamburger');
+  const navbar = document.getElementById('navbar');
+  hamburger.addEventListener('click', () => navbar.classList.toggle('nav-mobile-open'));
+
+  // Close mobile menu on link click
+  document.querySelectorAll('.nav-links a').forEach(a => {
+    a.addEventListener('click', () => navbar.classList.remove('nav-mobile-open'));
+  });
+
+  // Scroll-reveal
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.animation = 'fadeUp 0.7s ease both';
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.glass-card').forEach(el => {
+    el.style.opacity = '0';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
